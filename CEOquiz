@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CEO Challenge</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #60a5fa, #2563eb);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 25px 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      width: 420px;
+      text-align: center;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+
+    h1 {
+      font-size: 26px;
+      margin-bottom: 10px;
+      color: #1e3a8a;
+    }
+
+    .progress {
+      background: #e5e7eb;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 12px;
+      margin: 15px 0 20px;
+    }
+    .progress-bar {
+      background: #3b82f6;
+      height: 100%;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .question {
+      font-size: 18px;
+      margin-bottom: 15px;
+      color: #111827;
+    }
+
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #3b82f6;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .options button:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+    }
+
+    .stats {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .result {
+      font-size: 20px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    .play-again {
+      background: #22c55e;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .play-again:hover {
+      background: #16a34a;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(34,197,94,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🚀 CEO Challenge</h1>
+    <div class="progress"><div id="progressBar" class="progress-bar"></div></div>
+    <div id="game"></div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Your company just started. What's your first move?",
+        options: [
+          { text: "Spend big on ads", growth: 20, reputation: -10 },
+          { text: "Grow slowly, save money", growth: 10, reputation: 10 },
+          { text: "Risky loan for fast growth", growth: 30, reputation: -15 }
+        ]
+      },
+      {
+        text: "Your team is unhappy with long hours. What do you do?",
+        options: [
+          { text: "Give bonuses", growth: -5, reputation: 20 },
+          { text: "Ignore and push harder", growth: 15, reputation: -20 },
+          { text: "Offer flexible hours", growth: 10, reputation: 15 }
+        ]
+      },
+      {
+        text: "A new tech trend is rising. What's your move?",
+        options: [
+          { text: "Jump in early", growth: 25, reputation: -5 },
+          { text: "Wait and see", growth: 5, reputation: 5 },
+          { text: "Avoid and stay safe", growth: -5, reputation: 10 }
+        ]
+      },
+      {
+        text: "Competitor offers to buy your startup. What now?",
+        options: [
+          { text: "Sell and cash out", growth: 10, reputation: 10 },
+          { text: "Refuse and fight harder", growth: 20, reputation: -10 },
+          { text: "Partner with them", growth: 15, reputation: 15 }
+        ]
+      }
+    ];
+
+    let step = 0;
+    let growth = 50;
+    let reputation = 50;
+
+    const gameDiv = document.getElementById("game");
+    const progressBar = document.getElementById("progressBar");
+
+    function renderQuestion() {
+      if (step < questions.length) {
+        const q = questions[step];
+        progressBar.style.width = ((step / questions.length) * 100) + "%";
+
+        gameDiv.innerHTML = `
+          <p class="question">${q.text}</p>
+          <div class="options">
+            ${q.options.map((opt, i) => `<button onclick="chooseOption(${i})">${opt.text}</button>`).join("")}
+          </div>
+          <div class="stats">
+            <span>📈 Growth: ${growth}</span>
+            <span>⭐ Reputation: ${reputation}</span>
+          </div>
+        `;
+      } else {
+        showResult();
+      }
+    }
+
+    function chooseOption(i) {
+      const opt = questions[step].options[i];
+      growth += opt.growth;
+      reputation += opt.reputation;
+      step++;
+      renderQuestion();
+    }
+
+    function showResult() {
+      progressBar.style.width = "100%";
+      let result;
+      if (growth >= 80 && reputation >= 80) result = "🏆 Industry Leader!";
+      else if (growth >= 80 && reputation < 80) result = "💰 Fast Riser, unstable!";
+      else if (growth < 80 && reputation >= 80) result = "🛡️ Safe Player, loved but slow!";
+      else result = "📉 Startup Failed!";
+
+      gameDiv.innerHTML = `
+        <p class="result">${result}</p>
+        <p>Final Growth: ${growth}</p>
+        <p>Final Reputation: ${reputation}</p>
+        <button class="play-again" onclick="restart()">Play Again</button>
+      `;
+    }
+
+    function restart() {
+      step = 0;
+      growth = 50;
+      reputation = 50;
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
